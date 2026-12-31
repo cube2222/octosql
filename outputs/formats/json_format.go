@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"strconv"
 	"time"
 
 	"github.com/valyala/fastjson"
@@ -60,6 +61,9 @@ func ValueToJson(arena *fastjson.Arena, t octosql.Type, value octosql.Value) *fa
 	case octosql.TypeIDNull:
 		return arena.NewNull()
 	case octosql.TypeIDInt:
+		if strconv.IntSize == 32 {
+			return arena.NewNumberString(strconv.FormatInt(value.Int, 10))
+		}
 		return arena.NewNumberInt(int(value.Int))
 	case octosql.TypeIDFloat:
 		return arena.NewNumberFloat64(value.Float)

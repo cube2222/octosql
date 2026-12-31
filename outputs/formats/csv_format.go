@@ -8,6 +8,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/valyala/fastjson"
+
 	"github.com/cube2222/octosql/octosql"
 	"github.com/cube2222/octosql/physical"
 )
@@ -37,11 +39,21 @@ func (t *CSVFormatter) SetSchema(schema physical.Schema) {
 
 func (t *CSVFormatter) Write(values []octosql.Value) error {
 	var builder strings.Builder
+	var arena fastjson.Arena
 	row := make([]string, len(values))
-	for i := range values {
-		FormatCSVValue(&builder, values[i])
-		row[i] = builder.String()
-		builder.Reset()
+	for i, value := range values {
+		switch value.TypeID {
+		case octosql.TypeIDList, octosql.TypeIDStruct, octosql.TypeIDTuple:
+			if i >= len(t.fields) {
+				return fmt.Errorf("cannot format CSV column %d of type %s without a schema", i+1, value.TypeID)
+			}
+			row[i] = string(ValueToJson(&arena, t.fields[i].Type, value).MarshalTo(nil))
+			arena.Reset()
+		default:
+			FormatCSVValue(&builder, value)
+			row[i] = builder.String()
+			builder.Reset()
+		}
 	}
 	return t.writer.Write(row)
 }

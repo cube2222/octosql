@@ -1,0 +1,1 @@
+octosql "SELECT ARRAY_AGG_DISTINCT('a, b') AS items FROM range(start=>1, end=>2) r" -o csv

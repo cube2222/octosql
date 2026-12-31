@@ -1,0 +1,1 @@
+octosql "SELECT l.i AS matched FROM range(start=>1, end=>5) l JOIN range(start=>1, end=>5) r ON l.i = r.i WHERE l.i IN (2, 3, 4) AND l.i IN (r.i + 1, 2, 4) ORDER BY matched" -o csv
